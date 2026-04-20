@@ -1,21 +1,23 @@
 {
-  "name": "123test",
+  "name": "space-news-aggregator",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Space manufacturing & satellite industry news aggregator",
+  "main": "aggregator.js",
   "scripts": {
+    "start": "node aggregator.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
     "type": "git",
     "url": "http://local_proxy@127.0.0.1:62250/git/vlasvoityshynn-byte/123test"
   },
-  "keywords": [],
+  "keywords": ["space", "satellite", "news", "rss", "aggregator"],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.90.0",
     "better-sqlite3": "^12.9.0",
+    "dotenv": "^16.4.5",
     "rss-parser": "^3.13.0",
     "string-similarity": "^4.0.4"
   }

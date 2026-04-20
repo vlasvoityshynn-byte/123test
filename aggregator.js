@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 
+// Load .env if present (npm install dotenv, or set ANTHROPIC_API_KEY in shell)
+try { require('dotenv').config(); } catch (_) {}
+
 const RSSParser = require('rss-parser');
 const Database = require('better-sqlite3');
 const Anthropic = require('@anthropic-ai/sdk');
@@ -48,7 +51,15 @@ function initDb(db) {
 }
 
 async function fetchFeeds() {
-  const parser = new RSSParser({ timeout: 15000 });
+  const parser = new RSSParser({
+    timeout: 15000,
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      'Accept': 'application/rss+xml, application/xml, text/xml, */*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9',
+      'Cache-Control': 'no-cache',
+    },
+  });
   const seen = new Map(); // guid -> item
   const results = [];
 
