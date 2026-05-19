@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Momentum — Productivity Tracker</title>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a24;
+    --surface2: #22222f;
+    --border: #2e2e3f;
+    --accent: #7c5cfc;
+    --accent2: #fc5c7d;
+    --gold: #f5c518;
+    --green: #3ecf8e;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 80px;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+
+  .logo { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent); }
+
+  .date-badge {
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+  }
+
+  /* Quote banner */
+  .quote-banner {
+    background: linear-gradient(135deg, #1e1433 0%, #1a1a24 100%);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    font-style: italic;
+    color: var(--muted);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+  }
+  .quote-banner:hover { border-left-color: var(--accent2); }
+  .quote-banner span { color: var(--text); font-weight: 500; }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+    transition: transform 0.15s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .stat-card.streak .stat-value { color: var(--gold); }
+  .stat-card.xp .stat-value { color: var(--accent); }
+  .stat-card.done .stat-value { color: var(--green); }
+
+  /* XP Progress bar */
+  .xp-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  .xp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.85rem;
+  }
+  .level-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .xp-bar {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Add task */
+  .add-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+
+  .add-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .task-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .task-input:focus { border-color: var(--accent); }
+  .task-input::placeholder { color: var(--muted); }
+
+  .add-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .add-btn:hover { opacity: 0.9; }
+  .add-btn:active { transform: scale(0.97); }
+
+  .options-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .priority-btn, .cat-btn {
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .priority-btn.active, .cat-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .priority-btn[data-p="high"].active { background: var(--accent2); border-color: var(--accent2); }
+  .priority-btn[data-p="low"].active { background: var(--green); border-color: var(--green); }
+
+  /* Filter tabs */
+  .filter-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .filter-tab {
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  /* Task list */
+  .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .task-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    animation: slideIn 0.25s ease;
+  }
+  .task-item:hover { border-color: var(--accent); }
+  .task-item.done { opacity: 0.5; }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--muted); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popComplete {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+  }
+
+  .task-item.completing { animation: popComplete 0.35s ease; }
+
+  .checkbox {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    font-size: 0.75rem;
+  }
+  .checkbox:hover { border-color: var(--accent); }
+  .task-item.done .checkbox {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .task-main { flex: 1; min-width: 0; }
+  .task-text { font-size: 0.95rem; word-break: break-word; }
+  .task-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .tag-high { background: rgba(252, 92, 125, 0.15); color: var(--accent2); }
+  .tag-medium { background: rgba(124, 92, 252, 0.15); color: var(--accent); }
+  .tag-low { background: rgba(62, 207, 142, 0.15); color: var(--green); }
+  .tag-cat { background: var(--surface2); color: var(--muted); }
+
+  .xp-reward { font-size: 0.72rem; color: var(--gold); font-weight: 700; }
+
+  .delete-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 4px;
+    border-radius: 6px;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .delete-btn:hover { color: var(--accent2); background: rgba(252,92,125,0.1); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--muted);
+  }
+  .empty-state .emoji { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-size: 0.95rem; }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 12px 24px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast .toast-xp { color: var(--gold); }
+
+  /* Confetti particle */
+  .confetti-particle {
+    position: fixed;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 200;
+    animation: confettiFall 1s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(200px) rotate(720deg); }
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: repeat(3, 1fr); }
+    .stat-value { font-size: 1.5rem; }
+    header { flex-direction: column; align-items: flex-start; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo">Mo<span>men</span>tum</div>
+    <div class="date-badge" id="dateDisplay"></div>
+  </header>
+
+  <div class="quote-banner" id="quoteBanner" title="Click for a new quote">
+    <span id="quoteText"></span> — <span id="quoteAuthor"></span>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card streak">
+      <div class="stat-value" id="streakCount">0</div>
+      <div class="stat-label">🔥 Day Streak</div>
+    </div>
+    <div class="stat-card xp">
+      <div class="stat-value" id="xpTotal">0</div>
+      <div class="stat-label">⚡ Total XP</div>
+    </div>
+    <div class="stat-card done">
+      <div class="stat-value" id="doneCount">0</div>
+      <div class="stat-label">✅ Completed</div>
+    </div>
+  </div>
+
+  <div class="xp-section">
+    <div class="xp-header">
+      <span id="levelLabel">Level 1 — Beginner</span>
+      <span class="level-badge" id="levelBadge">Lv 1</span>
+    </div>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <div style="text-align:right; font-size:0.75rem; color:var(--muted); margin-top:6px;">
+      <span id="xpProgress">0</span> / <span id="xpNext">100</span> XP to next level
+    </div>
+  </div>
+
+  <div class="add-section">
+    <div class="add-row">
+      <input class="task-input" id="taskInput" type="text" placeholder="What do you need to do?" maxlength="120" />
+      <button class="add-btn" id="addBtn">+ Add</button>
+    </div>
+    <div class="options-row">
+      <button class="priority-btn" data-p="low">🟢 Low</button>
+      <button class="priority-btn active" data-p="medium">🟣 Medium</button>
+      <button class="priority-btn" data-p="high">🔴 High</button>
+      <div style="width:1px;background:var(--border);margin:0 4px;"></div>
+      <button class="cat-btn active" data-c="general">General</button>
+      <button class="cat-btn" data-c="work">Work</button>
+      <button class="cat-btn" data-c="health">Health</button>
+      <button class="cat-btn" data-c="learning">Learning</button>
+    </div>
+  </div>
+
+  <div class="filter-tabs" id="filterTabs">
+    <button class="filter-tab active" data-f="all">All</button>
+    <button class="filter-tab" data-f="active">Active</button>
+    <button class="filter-tab" data-f="done">Completed</button>
+    <button class="filter-tab" data-f="high">🔴 High</button>
+    <button class="filter-tab" data-f="work">Work</button>
+    <button class="filter-tab" data-f="health">Health</button>
+    <button class="filter-tab" data-f="learning">Learning</button>
+  </div>
+
+  <div class="task-list" id="taskList"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---- Data ----
+const QUOTES = [
+  ["The secret of getting ahead is getting started.", "Mark Twain"],
+  ["Done is better than perfect.", "Sheryl Sandberg"],
+  ["You don't have to be great to start, but you have to start to be great.", "Zig Ziglar"],
+  ["Small steps every day add up to massive results.", "Anonymous"],
+  ["Productivity is never an accident. It's always the result of commitment.", "Paul J. Meyer"],
+  ["The key is not to prioritize what's on your schedule, but to schedule your priorities.", "Stephen Covey"],
+  ["Focus on being productive instead of busy.", "Tim Ferriss"],
+  ["It always seems impossible until it's done.", "Nelson Mandela"],
+  ["Action is the foundational key to all success.", "Pablo Picasso"],
+  ["You are capable of more than you know.", "Glinda (Wicked)"],
+  ["Momentum is your friend — keep moving.", "Anonymous"],
+  ["Every task you finish is proof you can.", "Anonymous"],
+];
+
+const XP_MAP = { low: 10, medium: 25, high: 50 };
+const LEVELS = [
+  [0,    "Beginner"],
+  [100,  "Apprentice"],
+  [300,  "Achiever"],
+  [600,  "Momentum Builder"],
+  [1000, "Power User"],
+  [1500, "Task Destroyer"],
+  [2500, "Legend"],
+  [4000, "Productivity God"],
+];
+
+function getLevel(xp) {
+  let lv = 0;
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (xp >= LEVELS[i][0]) lv = i;
+  }
+  return lv;
+}
+
+function getLevelXpBounds(lv) {
+  const start = LEVELS[lv][0];
+  const end = lv + 1 < LEVELS.length ? LEVELS[lv + 1][0] : LEVELS[lv][0] + 1000;
+  return [start, end];
+}
+
+// ---- State ----
+let state = JSON.parse(localStorage.getItem('momentum_state') || 'null') || {
+  tasks: [],
+  totalXp: 0,
+  totalDone: 0,
+  streak: 0,
+  lastActiveDate: null,
+  quoteIndex: Math.floor(Math.random() * QUOTES.length),
+};
+
+let selectedPriority = 'medium';
+let selectedCat = 'general';
+let currentFilter = 'all';
+
+function save() {
+  localStorage.setItem('momentum_state', JSON.stringify(state));
+}
+
+// ---- Streak logic ----
+function updateStreak() {
+  const today = new Date().toDateString();
+  if (state.lastActiveDate === today) return;
+  const yesterday = new Date(Date.now() - 86400000).toDateString();
+  if (state.lastActiveDate === yesterday) {
+    state.streak = (state.streak || 0) + 1;
+  } else if (state.lastActiveDate !== today) {
+    state.streak = 1;
+  }
+  state.lastActiveDate = today;
+  save();
+}
+
+// ---- Render ----
+function renderStats() {
+  document.getElementById('streakCount').textContent = state.streak || 0;
+  document.getElementById('xpTotal').textContent = state.totalXp || 0;
+  document.getElementById('doneCount').textContent = state.totalDone || 0;
+
+  const lv = getLevel(state.totalXp);
+  const [start, end] = getLevelXpBounds(lv);
+  const pct = Math.min(100, ((state.totalXp - start) / (end - start)) * 100);
+
+  document.getElementById('levelLabel').textContent = `Level ${lv + 1} — ${LEVELS[lv][1]}`;
+  document.getElementById('levelBadge').textContent = `Lv ${lv + 1}`;
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpProgress').textContent = state.totalXp - start;
+  document.getElementById('xpNext').textContent = end - start;
+}
+
+function renderTasks() {
+  const list = document.getElementById('taskList');
+  let tasks = [...state.tasks];
+
+  if (currentFilter === 'active') tasks = tasks.filter(t => !t.done);
+  else if (currentFilter === 'done') tasks = tasks.filter(t => t.done);
+  else if (currentFilter === 'high') tasks = tasks.filter(t => t.priority === 'high');
+  else if (['work','health','learning'].includes(currentFilter)) tasks = tasks.filter(t => t.cat === currentFilter);
+
+  // Sort: undone first, then high > medium > low, done at bottom
+  const pOrder = { high: 0, medium: 1, low: 2 };
+  tasks.sort((a, b) => {
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return (pOrder[a.priority] || 1) - (pOrder[b.priority] || 1);
+  });
+
+  if (tasks.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="emoji">${currentFilter === 'done' ? '🏆' : '✨'}</div><p>${currentFilter === 'done' ? 'Nothing completed yet — go crush those tasks!' : 'All clear! Add something to get started.'}</p></div>`;
+    return;
+  }
+
+  list.innerHTML = '';
+  tasks.forEach(task => {
+    const item = document.createElement('div');
+    item.className = 'task-item' + (task.done ? ' done' : '');
+    item.dataset.id = task.id;
+
+    item.innerHTML = `
+      <div class="checkbox" data-id="${task.id}">${task.done ? '✓' : ''}</div>
+      <div class="task-main">
+        <div class="task-text">${escapeHtml(task.text)}</div>
+        <div class="task-meta">
+          <span class="tag tag-${task.priority}">${task.priority}</span>
+          ${task.cat !== 'general' ? `<span class="tag tag-cat">${task.cat}</span>` : ''}
+          <span class="xp-reward">+${XP_MAP[task.priority]} XP</span>
+        </div>
+      </div>
+      <button class="delete-btn" data-id="${task.id}" title="Remove">×</button>
+    `;
+
+    list.appendChild(item);
+  });
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function renderQuote() {
+  const [text, author] = QUOTES[state.quoteIndex % QUOTES.length];
+  document.getElementById('quoteText').textContent = `"${text}"`;
+  document.getElementById('quoteAuthor').textContent = author;
+}
+
+function renderDate() {
+  document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', month: 'short', day: 'numeric'
+  });
+}
+
+function render() {
+  renderStats();
+  renderTasks();
+}
+
+// ---- Actions ----
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const text = input.value.trim();
+  if (!text) { input.focus(); return; }
+
+  state.tasks.unshift({
+    id: Date.now().toString(),
+    text,
+    priority: selectedPriority,
+    cat: selectedCat,
+    done: false,
+    createdAt: new Date().toISOString(),
+  });
+
+  input.value = '';
+  save();
+  render();
+  updateStreak();
+  showToast('Task added! Keep stacking those wins 🎯');
+}
+
+function toggleTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (!task) return;
+
+  if (task.done) {
+    task.done = false;
+    state.totalXp = Math.max(0, state.totalXp - XP_MAP[task.priority]);
+    state.totalDone = Math.max(0, state.totalDone - 1);
+    save();
+    render();
+    return;
+  }
+
+  // Completing
+  task.done = true;
+  task.completedAt = new Date().toISOString();
+  const prevLv = getLevel(state.totalXp);
+  state.totalXp += XP_MAP[task.priority];
+  state.totalDone += 1;
+  const newLv = getLevel(state.totalXp);
+
+  save();
+
+  // Animate item
+  const el = document.querySelector(`.task-item[data-id="${id}"]`);
+  if (el) el.classList.add('completing');
+
+  if (newLv > prevLv) {
+    spawnConfetti(el);
+    showToast(`🎉 LEVEL UP! You're now ${LEVELS[newLv][1]}! +${XP_MAP[task.priority]} XP`);
+  } else {
+    const msgs = [
+      `+${XP_MAP[task.priority]} XP earned! You're on fire 🔥`,
+      `Task crushed! +${XP_MAP[task.priority]} XP ⚡`,
+      `Nailed it! +${XP_MAP[task.priority]} XP — keep going! 💪`,
+      `Done! +${XP_MAP[task.priority]} XP. Momentum is building! 🚀`,
+    ];
+    showToast(msgs[Math.floor(Math.random() * msgs.length)]);
+  }
+
+  updateStreak();
+  setTimeout(() => render(), 350);
+}
+
+function deleteTask(id) {
+  const task = state.tasks.find(t => t.id === id);
+  if (task && task.done) {
+    state.totalXp = Math.max(0, state.totalXp - XP_MAP[task.priority]);
+    state.totalDone = Math.max(0, state.totalDone - 1);
+  }
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  save();
+  render();
+}
+
+// ---- Toast ----
+let toastTimeout;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ---- Confetti ----
+function spawnConfetti(anchorEl) {
+  const colors = ['#7c5cfc','#fc5c7d','#f5c518','#3ecf8e','#fff'];
+  const rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: window.innerWidth/2, top: window.innerHeight/2, width: 0 };
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-particle';
+    p.style.left = (cx + (Math.random() - 0.5) * 200) + 'px';
+    p.style.top = cy + 'px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = (Math.random() * 0.4) + 's';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1400);
+  }
+}
+
+// ---- Events ----
+document.getElementById('addBtn').addEventListener('click', addTask);
+document.getElementById('taskInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') addTask();
+});
+
+document.getElementById('taskList').addEventListener('click', e => {
+  const cb = e.target.closest('.checkbox');
+  if (cb) { toggleTask(cb.dataset.id); return; }
+  const del = e.target.closest('.delete-btn');
+  if (del) { deleteTask(del.dataset.id); return; }
+});
+
+document.querySelectorAll('.priority-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.priority-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedPriority = btn.dataset.p;
+  });
+});
+
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedCat = btn.dataset.c;
+  });
+});
+
+document.getElementById('filterTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.filter-tab');
+  if (!tab) return;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  currentFilter = tab.dataset.f;
+  render();
+});
+
+document.getElementById('quoteBanner').addEventListener('click', () => {
+  state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+  save();
+  renderQuote();
+});
+
+// ---- Init ----
+renderDate();
+renderQuote();
+updateStreak();
+render();
+</script>
+</body>
+</html>
